@@ -18,8 +18,22 @@ import { tokenStorage } from '../../security/tokenStorage';
  */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api';
 
-/** Tiempo máximo de espera antes de abortar una petición (ms). */
-export const TIEMPO_LIMITE_MS = 10000;
+/**
+ * Tiempo máximo de espera antes de abortar una petición (ms).
+ * 60 s: en el plan gratis de Render el servidor "se duerme" tras 15 min sin uso y la
+ * primera petición tarda hasta ~50 s en despertarlo. Las siguientes responden al instante.
+ */
+export const TIEMPO_LIMITE_MS = 60000;
+
+/**
+ * Bitácora de cambios (migración V5 del backend): texto que identifica el teléfono,
+ * por ejemplo "android 14 · Galaxy A15". Lo registra src/app/_layout.tsx al iniciar;
+ * aquí no se importa react-native para que Vitest siga probando este archivo en Node.
+ */
+let dispositivo = '';
+export function registrarDispositivo(texto: string): void {
+    dispositivo = texto.slice(0, 200);
+}
 
 /** Error HTTP con el código de estado devuelto por el backend (400, 404, 409, 500...). */
 export class HttpError extends Error {
@@ -71,6 +85,8 @@ export async function requestHttp<T>(
     const url = `${API_BASE_URL}${ruta}`;
     // Guía 11: si hay sesión, se adjunta "Authorization: Bearer <token>".
     const token = await tokenStorage.leer().catch(() => null);
+    // Bitácora V5: el backend toma el usuario del token; X-Usuario solo se usa si no hay token.
+    const usuario = await tokenStorage.leerUsuario().catch(() => null);
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
     // Guía 13: con FormData NO se fija Content-Type; fetch agrega 'multipart/form-data; boundary=...'.
@@ -85,6 +101,8 @@ export async function requestHttp<T>(
                 Accept: 'application/json',
                 ...(esMultipart ? {} : { 'Content-Type': 'application/json' }),
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...(usuario ? { 'X-Usuario': usuario } : {}),
+                ...(dispositivo ? { 'X-Dispositivo': dispositivo } : {}),
                 ...opciones.headers,
             },
         });
