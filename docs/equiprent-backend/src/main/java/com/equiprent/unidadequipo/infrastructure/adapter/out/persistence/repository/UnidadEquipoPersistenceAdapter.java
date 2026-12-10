@@ -1,5 +1,6 @@
 package com.equiprent.unidadequipo.infrastructure.adapter.out.persistence.repository;
 
+import com.equiprent.shared.audit.ContextoAuditoria;
 import com.equiprent.unidadequipo.domain.exception.UnidadEquipoConDependenciasException;
 import com.equiprent.unidadequipo.domain.model.UnidadEquipo;
 import com.equiprent.unidadequipo.domain.port.out.UnidadEquipoRepositoryPort;
@@ -15,13 +16,17 @@ import java.util.Optional;
 public class UnidadEquipoPersistenceAdapter implements UnidadEquipoRepositoryPort {
 
     private final SpringDataUnidadEquipoRepository repository;
+    private final ContextoAuditoria contextoAuditoria;
 
-    public UnidadEquipoPersistenceAdapter(SpringDataUnidadEquipoRepository repository) {
+    public UnidadEquipoPersistenceAdapter(SpringDataUnidadEquipoRepository repository,
+                                          ContextoAuditoria contextoAuditoria) {
         this.repository = repository;
+        this.contextoAuditoria = contextoAuditoria;
     }
 
     @Override
     public UnidadEquipo guardar(UnidadEquipo domain) {
+        contextoAuditoria.aplicar(); // V5: quién hace el cambio (bitácora)
         UnidadEquipoJpaEntity jpaEntity = UnidadEquipoPersistenceMapper.toJpaEntity(domain);
         // saveAndFlush: si PostgreSQL rechaza el INSERT/UPDATE (FK, CHECK, UNIQUE),
         // el error aparece aquí y no recién al confirmar la transacción.
@@ -59,6 +64,7 @@ public class UnidadEquipoPersistenceAdapter implements UnidadEquipoRepositoryPor
 
     @Override
     public void eliminarPorId(Long id) {
+        contextoAuditoria.aplicar(); // V5: quién hace el cambio (bitácora)
         try {
             repository.deleteById(id);
             // flush fuerza el DELETE ahora: si hay hijos, la FK ON DELETE RESTRICT falla aquí
