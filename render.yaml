@@ -18,6 +18,8 @@ services:
         sync: false
       - key: EQUIPRENT_JWT_SECRET
         generateValue: true
+      - key: EQUIPRENT_USERS     # cuentas para la bitácora: "diana:Clave1,juan:Clave2"
+        sync: false
       - key: LOG_SQL
         value: info
       - key: LOG_SQL_PARAMS
