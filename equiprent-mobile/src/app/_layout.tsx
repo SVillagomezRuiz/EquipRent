@@ -1,6 +1,9 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+import { registrarDispositivo } from '../infra/http/apiClient';
 import { AuthProvider } from '../state/AuthContext';
 import { EquipRentProvider } from '../state/EquipRentContext';
 import { OPCIONES_STACK } from '../theme/navegacion';
@@ -11,6 +14,13 @@ import { OPCIONES_STACK } from '../theme/navegacion';
  * - EquipRentProvider (Guía 05): estado local compartido.
  * Las pantallas de /remoto tienen su propio Stack protegido en src/app/remoto/_layout.tsx.
  */
+// Bitácora V5: cada petición lleva X-Dispositivo para saber desde qué teléfono se hizo el cambio.
+registrarDispositivo(
+    `${Platform.OS} ${String(Platform.Version)} · ${Constants.deviceName ?? 'dispositivo'} · app ${
+        Constants.expoConfig?.version ?? '?'
+    }`
+);
+
 export default function RootLayout() {
     return (
         <AuthProvider>
