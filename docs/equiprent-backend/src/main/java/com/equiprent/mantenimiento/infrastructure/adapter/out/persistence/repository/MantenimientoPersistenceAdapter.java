@@ -4,6 +4,7 @@ import com.equiprent.mantenimiento.domain.model.Mantenimiento;
 import com.equiprent.mantenimiento.domain.port.out.MantenimientoRepositoryPort;
 import com.equiprent.mantenimiento.infrastructure.adapter.out.persistence.entity.MantenimientoJpaEntity;
 import com.equiprent.mantenimiento.infrastructure.adapter.out.persistence.mapper.MantenimientoPersistenceMapper;
+import com.equiprent.shared.audit.ContextoAuditoria;
 import com.equiprent.unidadequipo.infrastructure.adapter.out.persistence.entity.UnidadEquipoJpaEntity;
 import com.equiprent.unidadequipo.infrastructure.adapter.out.persistence.repository.SpringDataUnidadEquipoRepository;
 import org.springframework.stereotype.Component;
@@ -16,15 +17,19 @@ public class MantenimientoPersistenceAdapter implements MantenimientoRepositoryP
 
     private final SpringDataMantenimientoRepository repository;
     private final SpringDataUnidadEquipoRepository unidadEquipoRepository;
+    private final ContextoAuditoria contextoAuditoria;
 
     public MantenimientoPersistenceAdapter(SpringDataMantenimientoRepository repository,
-                                           SpringDataUnidadEquipoRepository unidadEquipoRepository) {
+                                           SpringDataUnidadEquipoRepository unidadEquipoRepository,
+                                           ContextoAuditoria contextoAuditoria) {
         this.repository = repository;
         this.unidadEquipoRepository = unidadEquipoRepository;
+        this.contextoAuditoria = contextoAuditoria;
     }
 
     @Override
     public Mantenimiento guardar(Mantenimiento domain) {
+        contextoAuditoria.aplicar(); // V5: quién hace el cambio (bitácora)
         // Se obtiene una referencia diferida sin consultar la base completa (lazy reference)
         UnidadEquipoJpaEntity padreRef = unidadEquipoRepository.getReferenceById(domain.getUnidadEquipoId());
         MantenimientoJpaEntity jpaEntity = MantenimientoPersistenceMapper.toJpaEntity(domain, padreRef);
@@ -59,6 +64,7 @@ public class MantenimientoPersistenceAdapter implements MantenimientoRepositoryP
 
     @Override
     public void eliminarPorId(Long id) {
+        contextoAuditoria.aplicar(); // V5: quién hace el cambio (bitácora)
         repository.deleteById(id);
         repository.flush();
     }
