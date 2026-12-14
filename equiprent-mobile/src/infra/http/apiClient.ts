@@ -32,7 +32,13 @@ export const TIEMPO_LIMITE_MS = 60000;
  */
 let dispositivo = '';
 export function registrarDispositivo(texto: string): void {
-    dispositivo = texto.slice(0, 200);
+    // Las cabeceras HTTP solo admiten ASCII: Android (OkHttp) rechaza la petición entera
+    // si el nombre del teléfono trae tildes, ñ o símbolos como "·". Se quitan aquí.
+    dispositivo = texto
+        .normalize('NFD')
+        .replace(/[^\x20-\x7E]/g, '')
+        .trim()
+        .slice(0, 200);
 }
 
 /** Error HTTP con el código de estado devuelto por el backend (400, 404, 409, 500...). */
