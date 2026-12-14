@@ -16,7 +16,7 @@ import { OPCIONES_STACK } from '../theme/navegacion';
  */
 // Bitácora V5: cada petición lleva X-Dispositivo para saber desde qué teléfono se hizo el cambio.
 registrarDispositivo(
-    `${Platform.OS} ${String(Platform.Version)} · ${Constants.deviceName ?? 'dispositivo'} · app ${
+    `${Platform.OS} ${String(Platform.Version)} | ${Constants.deviceName ?? 'dispositivo'} | app ${
         Constants.expoConfig?.version ?? '?'
     }`
 );
